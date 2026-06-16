@@ -11,8 +11,11 @@ import com.ktb.lukas.repository.PostRepository;
 import com.ktb.lukas.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -37,7 +40,7 @@ public class PostService {
         Post savedPost = postRepository.save(post);
         return new PostResponseDto(savedPost);
     }
-
+    // 게시글 단건 조회
     @Transactional(readOnly = true)
     public PostResponseDto getPost(Long userId, Long postId) {
         Post post = findPost(postId);
@@ -45,6 +48,15 @@ public class PostService {
                 new PostViewedEvent(userId, postId)  // postView 이벤트 발행함 스프링 이벤트 시스템이 리스너로 보냄
         );
         return new PostResponseDto(post);
+    }
+    // 게시글 전부 조회
+    @Transactional(readOnly = true)
+    public List<PostResponseDto> getPosts(int page) {
+        Pageable pageable = PageRequest.of(page, 10);
+
+        return postRepository.findAllByOrderByIdDesc(pageable).stream()
+                .map(PostResponseDto::new)
+                .toList();
     }
 
     @Transactional

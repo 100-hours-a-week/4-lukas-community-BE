@@ -8,7 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -44,9 +44,8 @@ public class AuthController {
     }
 
     @GetMapping("/auth")
-    public ApiResponse<Long> check(Authentication authentication) {
+    public ApiResponse<Long> check(@AuthenticationPrincipal Long userId) {
 
-        Long userId = (Long) authentication.getPrincipal();
 
         return ApiResponse.success(
                 "인증 성공",
@@ -65,7 +64,7 @@ public class AuthController {
         if (result.getNewRefreshToken() != null) {
             ResponseCookie cookie = ResponseCookie.from("refreshToken", result.getNewRefreshToken())
                     .httpOnly(true)
-                    .secure(false) // dev
+                    .secure(true)
                     .path("/")
                     .maxAge(14 * 24 * 60 * 60)
                     .sameSite("Lax")

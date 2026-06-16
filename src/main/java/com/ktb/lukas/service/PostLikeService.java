@@ -1,6 +1,5 @@
 package com.ktb.lukas.service;
 
-import com.ktb.lukas.dto.PostRequestDto;
 import com.ktb.lukas.entity.Post;
 import com.ktb.lukas.entity.Postlike;
 import com.ktb.lukas.entity.User;
@@ -31,6 +30,7 @@ public class PostLikeService {
         if (likeRepository.existsByPostIdAndUserId(postId, userId)) {
             throw new CustomException(ErrorCode.POST_ALREADY_LIKED);
         }
+
         Postlike like = Postlike.builder()
                 .user(user)
                 .post(post)
@@ -45,6 +45,7 @@ public class PostLikeService {
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
         Postlike like = likeRepository.findByPostIdAndUserId(postId, userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_LIKE_NOT_FOUND));
+
         likeRepository.delete(like);
         post.decreaseLikeCount();
 

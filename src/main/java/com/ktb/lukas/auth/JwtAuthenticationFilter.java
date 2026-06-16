@@ -7,11 +7,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.util.PatternMatchUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -19,26 +17,9 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-// 하나의 HTTP 요청에 한번만 실행되도록 하는 상속 클래스
-public class JwtAuthenticationFilter extends OncePerRequestFilter {   // 한번만 검증하기 위해 상속
-    // 이거 왜 가져옴? 얘가 토큰 정보 다 가지고 있잖아 가져와서 써야지
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
-
-    //이 주소로 접근하는 사람은 일단 통과 시켜 주기 위함
-    private static final String[] WHITE_LIST = {
-            "/users",
-            "/auth",
-            "/users/token/refresh",
-    };
-
-
-    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return HttpMethod.OPTIONS.matches(request.getMethod())
-                || PatternMatchUtils.simpleMatch(WHITE_LIST, request.getRequestURI());
-    }
-
-
 
     @Override
     protected void doFilterInternal(
@@ -49,9 +30,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {   // 한번�
 
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-        // 토큰이 없거나 형식이 틀리면 401
+        // 토큰이 없거나 Bearer 형식이 아니면 다음 필터로 진행 (인증 없이 접근 가능한 API일 수 있으므로)
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            filterChain.doFilter(request, response);
             return;
         }
 
@@ -61,27 +42,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {   // 한번�
             // 토큰 서명 + 만료 검증
             jwtProvider.parse(token);
 
-            // access 토큰인지 확인
             if (!jwtProvider.isAccessToken(token)) {
-                throw new IllegalArgumentException("Not access token");
+                throw new IllegalArgumentException("Not an access token");
             }
+
             Long userId = jwtProvider.getUserId(token);
 
             UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            userId,
-                            null,
-                            List.of()
-                    );
+                    new UsernamePasswordAuthenticationToken(userId, null, List.of());
 
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
-
-            // 여기서는 인증 정보 전달 없이 통과만 시킴
-            filterChain.doFilter(request, response);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (Exception exception) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            // 토큰 검증 실패 시 Context를 비워두고 다음 필터로 넘김 -> Security가 EntryPoint에서 401 예외 처리함
+            SecurityContextHolder.clearContext();
         }
+
+        filterChain.doFilter(request, response);
     }
 }

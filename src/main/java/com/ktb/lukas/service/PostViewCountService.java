@@ -1,8 +1,6 @@
 package com.ktb.lukas.service;
 
-import com.ktb.lukas.dto.PostResponseDto;
 import com.ktb.lukas.entity.Post;
-import com.ktb.lukas.event.PostViewedEvent;
 import com.ktb.lukas.exception.CustomException;
 import com.ktb.lukas.exception.ErrorCode;
 import com.ktb.lukas.repository.PostRepository;

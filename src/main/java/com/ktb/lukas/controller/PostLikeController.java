@@ -3,6 +3,7 @@ package com.ktb.lukas.controller;
 import com.ktb.lukas.api.ApiResponse;
 import com.ktb.lukas.service.PostLikeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,7 +15,7 @@ public class PostLikeController {
     @PostMapping
     public ApiResponse<Void> insertLike(
             @PathVariable Long postId,
-            @RequestParam Long userId
+            @AuthenticationPrincipal Long userId
     )
     {
         postLikeService.insertLike(postId, userId);
@@ -24,7 +25,7 @@ public class PostLikeController {
     @DeleteMapping
     public ApiResponse<Void> deleteLike(
             @PathVariable Long postId,
-            @RequestParam Long userId
+            @AuthenticationPrincipal Long userId
     )
     {
         postLikeService.deleteLike(postId, userId);

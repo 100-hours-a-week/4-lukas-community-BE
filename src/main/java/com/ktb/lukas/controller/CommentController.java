@@ -7,7 +7,7 @@ import com.ktb.lukas.service.CommentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,11 +22,9 @@ public class CommentController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<CommentResponse> createComment(
             @PathVariable Long postId,
-            Authentication authentication,   // 로그인 사용자 정보
+            @AuthenticationPrincipal Long userId,   // 로그인 사용자 정보
             @Valid @RequestBody CommentRequest request
     ) {
-        Long userId = (Long) authentication.getPrincipal(); // jwt 인증된 user_id 꺼냄
-
         CommentResponse result = commentservice.createComment(userId, postId, request);
         return ApiResponse.success(
                 "댓글 등록 성공",
@@ -46,12 +44,10 @@ public class CommentController {
     }
     @PatchMapping("/{postId}/comments/{commentId}")
     public  ApiResponse<CommentResponse> updateComment(
-            @PathVariable Long postId,
-            Authentication authentication,
+            @AuthenticationPrincipal Long userId,
             @PathVariable Long commentId,
             @Valid @RequestBody CommentRequest request
     ) {
-        Long userId = (Long) authentication.getPrincipal();
 
         CommentResponse result = commentservice.updateComment(userId, commentId, request);
         return ApiResponse.success(
@@ -62,10 +58,9 @@ public class CommentController {
 
     @DeleteMapping("/{postId}/comments/{commentId}")
     public ApiResponse<Void> deleteComment(
-            Authentication authentication,
+            @AuthenticationPrincipal Long userId,
             @PathVariable Long commentId
     ) {
-        Long userId = (Long) authentication.getPrincipal();
         commentservice.deleteComment(userId,  commentId);
         return ApiResponse.success(
                 "댓글 삭제 성공",

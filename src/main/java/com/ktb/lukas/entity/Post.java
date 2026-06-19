@@ -27,8 +27,8 @@ public class Post extends BaseTime{
     private User author;
 
     private Integer likeCount;
-
     private Integer viewCount;
+    private Integer commentCount;
 
     public Post(String title, String content, String image, User author) {
         this.title = title;
@@ -37,6 +37,7 @@ public class Post extends BaseTime{
         this.author = author;
         this.viewCount = 0;
         this.likeCount = 0;
+        this.commentCount = 0;
 
     }
 
@@ -48,11 +49,12 @@ public class Post extends BaseTime{
     }
 
     public void increaseViewCount() { this.viewCount++; }
-    public void increaseLikeCount() {this.likeCount++;}
-
+    public void increaseLikeCount() { this.likeCount++; }
     public void decreaseLikeCount() {
         if (this.likeCount > 0) {
             this.likeCount--;
         }
     }
+    public void increaseCommentCount() {this.commentCount++;}
+    public void decreaseCommentCount() {this.commentCount--;}
 }

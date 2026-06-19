@@ -21,7 +21,7 @@ public class PostLikeService {
     private final UserRepository userRepository;
     private final LikeRepository likeRepository;
 
-    public void insertLike(Long postId, Long userId) {
+    public int insertLike(Long postId, Long userId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
         User user = userRepository.findById(userId)
@@ -37,18 +37,19 @@ public class PostLikeService {
                 .build();
         likeRepository.save(like);
         post.increaseLikeCount();
-
+        return post.getLikeCount();
     }
-    @Transactional
-    public void deleteLike(Long postId, Long userId) {
+
+    public int deleteLike(Long postId, Long userId) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
+
         Postlike like = likeRepository.findByPostIdAndUserId(postId, userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_LIKE_NOT_FOUND));
 
         likeRepository.delete(like);
         post.decreaseLikeCount();
-
+        return post.getLikeCount();
     }
 
 }

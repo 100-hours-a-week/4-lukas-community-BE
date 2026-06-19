@@ -16,7 +16,6 @@ public class PostResponseDto {
     private String profileImage;
     private Integer viewCount;
     private Integer likeCount;
-
     private Integer commentCount;
 
     private LocalDateTime createdAt;
@@ -36,7 +35,7 @@ public class PostResponseDto {
 
         this.viewCount = post.getViewCount();
         this.likeCount = post.getLikeCount();
-        this.commentCount = 0;
+        this.commentCount = post.getCommentCount();
 
         this.createdAt = post.getCreatedAt();
         this.updatedAt = post.getUpdatedAt();

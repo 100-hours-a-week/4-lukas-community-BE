@@ -19,12 +19,13 @@ public class PostViewCountService {
     private final PostRepository postRepository;
 
     @Transactional
-    public void increase(Long postId, Long userId) {
+    public void increase(Long userId, Long postId) {    // 수정 필요함 userId를 어떻게 써야할지 아직은 고민된다.
 
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
 
-        post.increaseViewCount();
+            post.increaseViewCount();
+
     }
 }
 

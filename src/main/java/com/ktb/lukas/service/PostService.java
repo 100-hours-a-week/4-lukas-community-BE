@@ -50,11 +50,13 @@ public class PostService {
         return new PostResponseDto(post);
     }
     // 게시글 전부 조회
+    // fetch join을 통해 N+1 문제 해결
     @Transactional(readOnly = true)
     public List<PostResponseDto> getPosts(int page) {
         Pageable pageable = PageRequest.of(page, 10);
 
-        return postRepository.findAllByOrderByIdDesc(pageable).stream()
+        return postRepository.findPostsWithAuthor(pageable)
+                .stream()
                 .map(PostResponseDto::new)
                 .toList();
     }

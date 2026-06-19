@@ -13,23 +13,23 @@ public class PostLikeController {
     private final PostLikeService postLikeService;
 
     @PostMapping
-    public ApiResponse<Void> insertLike(
+    public ApiResponse<Integer> insertLike(
             @PathVariable Long postId,
             @AuthenticationPrincipal Long userId
     )
     {
-        postLikeService.insertLike(postId, userId);
-        return ApiResponse.success("좋아요를 눌렀습니다.", null);
+        int likeCount = postLikeService.insertLike(postId, userId);
+        return ApiResponse.success("좋아요를 눌렀습니다.", likeCount);
     }
 
     @DeleteMapping
-    public ApiResponse<Void> deleteLike(
+    public ApiResponse<Integer> deleteLike(
             @PathVariable Long postId,
             @AuthenticationPrincipal Long userId
     )
     {
-        postLikeService.deleteLike(postId, userId);
-        return ApiResponse.success("좋아요를 취소했습니다.", null);
+        int likeCount = postLikeService.deleteLike(postId, userId);
+        return ApiResponse.success("좋아요를 취소했습니다.", likeCount);
     }
 
 }

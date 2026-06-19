@@ -40,13 +40,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                /*.cors(Customizer.withDefaults())*/
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/users").permitAll()
-                        // 회원가입(POST /users) 허용
+                        // 회원가입(POST /users) 허용git push origin develop
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         // 로그인(POST /auth) 허용 -> 단, GET /auth는 인증 필요하므로 메서드 명시
                         .requestMatchers(HttpMethod.POST, "/auth").permitAll()

@@ -3,12 +3,12 @@ package com.ktb.lukas.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-
 @Getter
 @Entity
-@AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(uniqueConstraints = { @UniqueConstraint(columnNames = {"user_Id", "post_Id"})})
 @Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class Postlike extends BaseTime{
 
     @Id
